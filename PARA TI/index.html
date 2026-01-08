@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para mi celosita hermosa</title>
+    <style>
+        :root {
+            --azul-cyan: #00d9ff;
+            --brillo-azul: rgba(0, 217, 255, 0.8);
+            --pergamino: #fdf5e6;
+            --quemado: #d2b48c;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; background-color: #000;
+            font-family: 'Times New Roman', Times, serif;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        /* 1. AGUJERO NEGRO ADAPTADO */
+        .vacio-inicio {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; background: black;
+            transition: opacity 1s ease;
+        }
+
+        .black-hole {
+            width: 80vw; height: 80vw;
+            max-width: 400px; max-height: 400px;
+            background: radial-gradient(circle, #001a33 0%, #000 80%);
+            border-radius: 50%;
+            box-shadow: 0 0 60px var(--brillo-azul);
+            display: flex; justify-content: center; align-items: center;
+            animation: entradaBH 2.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes entradaBH {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 2. EL SOBRE RESPONSIVO */
+        #contenedor-sobre {
+            position: relative; width: 280px; height: 180px;
+            background-color: #9c7c52; z-index: 500;
+            cursor: pointer; display: none; opacity: 0;
+            transform: scale(0.8) translateY(50px);
+            transition: all 1s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .sobre-aparece { opacity: 1 !important; transform: scale(1) translateY(0) !important; }
+
+        .tapa {
+            position: absolute; top: 0; left: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-top: 100px solid #7d6039;
+            transform-origin: top; transition: transform 0.8s ease; z-index: 502;
+        }
+
+        .sobre-abierto .tapa { transform: rotateX(160deg); }
+        .sobre-desvanecer { opacity: 0 !important; transform: translateY(100px) !important; pointer-events: none; }
+
+        /* 3. LA CARTA ADAPTADA A CELULAR */
+        .carta-papel {
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 92vw; max-width: 500px; height: 85vh;
+            background: var(--pergamino);
+            background-image: 
+                linear-gradient(90deg, rgba(200,150,100,0.05) 0%, transparent 50%, rgba(200,150,100,0.05) 100%);
+            border: 1px solid var(--quemado);
+            box-shadow: 0 0 40px rgba(0,0,0,0.7);
+            padding: 40px 25px; box-sizing: border-box;
+            z-index: 600; opacity: 0; overflow-y: auto;
+            transition: all 1s ease;
+            pointer-events: none;
+            -webkit-overflow-scrolling: touch; /* Scroll suave en iOS */
+        }
+
+        .carta-visible { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+
+        #texto-carta {
+            color: #000; font-size: 1.2rem; line-height: 1.6;
+            text-align: justify; white-space: pre-wrap;
+            font-weight: normal; 
+        }
+
+        /* 4. LLUVIA ADAPTADA */
+        #lluvia-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 100;
+        }
+
+        .drop { position: absolute; animation: fall linear forwards; }
+        .heart { color: var(--azul-cyan); filter: drop-shadow(0 0 5px var(--brillo-azul)); font-size: 30px; }
+        .text-love { color: white; text-shadow: 0 0 10px white; font-size: 35px; }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(110vh); opacity: 0; }
+        }
+
+        .btn-inicio {
+            padding: 15px 30px; background: transparent; color: white;
+            border: 2px solid var(--azul-cyan); border-radius: 50px;
+            cursor: pointer; font-size: 18px; font-family: serif;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="lluvia-container"></div>
+
+    <div id="pantalla-bh" class="vacio-inicio">
+        <div class="black-hole" id="bh" style="opacity: 0;">
+            <button class="btn-inicio" onclick="comenzar()">Ábrelo, mi celosita 💙</button>
+        </div>
+    </div>
+
+    <div id="contenedor-sobre" onclick="abrirCarta()">
+        <div class="tapa"></div>
+    </div>
+
+    <div id="mi-carta" class="carta-papel">
+        <div id="texto-carta"></div>
+    </div>
+
+    <audio id="musica" src="musica.mp3" preload="auto"></audio>
+
+    <script>
+        const textoParaEscribir = "Mi celosita hermosa,\n\nQuiero que te quede algo muy claro: no importa cuántos kilómetros nos separen, ni cuántas personas haya en el mundo, mis ojos y mi vida entera te pertenecen solo a ti. \n\nNo tienes por qué dudar jamás, porque mi mente no tiene espacio para nadie más. Estaré para ti en cada segundo, cuidándote incluso desde la distancia, marcando mi territorio en tu corazón porque tú eres mía y yo soy tuyo hoy y para siempre.\n\nNadie va a ocupar mi lugar, ni nadie te va a querer con esta intensidad que quema. Grábatelo bien aunque no me veas estoy ahí, pensando en ti.\n\nEres mi única prioridad. No me faltes nunca mi lokitaa hermosa.";
+
+        setTimeout(() => { document.getElementById('bh').style.opacity = "1"; }, 2000);
+
+        function spawn(tipo) {
+            const container = document.getElementById('lluvia-container');
+            const el = document.createElement('div');
+            el.className = 'drop ' + (tipo === 'H' ? 'heart' : 'text-love');
+            el.innerHTML = tipo === 'H' ? '💙' : 'TE AMO';
+            const lado = Math.random() > 0.5 ? 'izq' : 'der';
+            el.style.left = lado === 'izq' ? Math.random() * 20 + 'vw' : Math.random() * 20 + 80 + 'vw';
+            el.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 5000);
+        }
+
+        function comenzar() {
+            const bh = document.getElementById('bh');
+            const pantalla = document.getElementById('pantalla-bh');
+            bh.style.transform = "scale(1.5)";
+            pantalla.style.opacity = "0";
+
+            setTimeout(() => {
+                pantalla.style.display = 'none';
+                const sobre = document.getElementById('contenedor-sobre');
+                sobre.style.display = 'block';
+                setTimeout(() => sobre.classList.add('sobre-aparece'), 50);
+            }, 1000);
+
+            const audio = document.getElementById('musica');
+            audio.play();
+
+            // Lluvia constante ambiental
+            setInterval(() => { spawn('H'); }, 600); 
+
+            // Lluvia masiva (Ajustes: -30% corazones, +5% texto)
+            audio.addEventListener('timeupdate', function syncLluvia() {
+                if (audio.currentTime >= 92 && audio.currentTime <= 92.5) {
+                    const tormenta = setInterval(() => {
+                        spawn('H');
+                        if (Math.random() > 0.55) spawn('T');
+                    }, 130);
+                    setTimeout(() => clearInterval(tormenta), 12000);
+                    audio.removeEventListener('timeupdate', syncLluvia);
+                }
+            });
+        }
+
+        function abrirCarta() {
+            const sobre = document.getElementById('contenedor-sobre');
+            sobre.classList.add('sobre-abierto');
+            setTimeout(() => {
+                sobre.classList.add('sobre-desvanecer');
+                setTimeout(() => {
+                    document.getElementById('mi-carta').classList.add('carta-visible');
+                    setTimeout(iniciarEscrituraSincronizada, 800);
+                }, 400);
+            }, 800);
+        }
+
+        function iniciarEscrituraSincronizada() {
+            const el = document.getElementById('texto-carta');
+            const audio = document.getElementById('musica');
+            let i = 0;
+            const tiempoRestanteMs = (92 - audio.currentTime) * 1000;
+            const delayPorLetra = tiempoRestanteMs / textoParaEscribir.length;
+
+            function escribir() {
+                if (i < textoParaEscribir.length) {
+                    el.textContent += textoParaEscribir.charAt(i);
+                    i++;
+                    setTimeout(escribir, delayPorLetra > 15 ? delayPorLetra : 15);
+                }
+            }
+            escribir();
+        }
+    </script>
+</body>
+</html>
